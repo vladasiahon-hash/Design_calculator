@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DesignRate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Daikon:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+@font-face{
+  font-family:'AnotherShabby';
+  src:url('https://fonts.cdnfonts.com/css/another-shabby') format('woff2');
+}
+:root{
+  /* palette */
+  --bg:#f8ebdb;
+  --text:#3a4221;
+  --accent1:#ef8091;
+  --accent2:#b4bc7c;
+  --accent3:#4db8e0;
+  --text-dim:rgba(58,66,33,0.5);
+  --text-faint:rgba(58,66,33,0.07);
+  --text-mid:rgba(58,66,33,0.14);
+  --accent1-dim:rgba(239,128,145,0.18);
+  --accent2-dim:rgba(180,188,124,0.18);
+  --accent3-dim:rgba(77,184,224,0.15);
+  --border:rgba(58,66,33,0.1);
+  --border-mid:rgba(58,66,33,0.2);
+  --summary-bg:#3a4221;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'Daikon','DM Sans',sans-serif;min-height:100vh;padding-bottom:130px;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;}
+.display{font-family:'AnotherShabby','Brush Script MT',cursive;font-weight:400;letter-spacing:0.02em;}
+.label{font-size:10px;letter-spacing:0.24em;color:var(--text-dim);text-transform:uppercase;font-weight:500;display:block;margin-bottom:14px;}
+
+header{padding:40px 40px 32px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;animation:fadeUp 0.5s ease both;}
+.site-title{font-size:clamp(36px,6vw,64px);line-height:1;}
+.site-title .accent{color:var(--accent1);}
+.site-subtitle{font-size:10px;letter-spacing:0.28em;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px;}
+
+.currency-wrap{display:flex;gap:2px;border:1px solid var(--border);padding:3px;}
+.currency-wrap button{padding:7px 14px;font-size:11px;letter-spacing:0.12em;font-family:inherit;border:none;background:transparent;color:var(--text-dim);cursor:pointer;transition:all 0.18s;font-weight:400;}
+.currency-wrap button.active{background:var(--accent1);color:#fff;font-weight:600;}
+
+.inner{max-width:900px;margin:0 auto;padding:0 32px;}
+section{padding:32px 0;border-bottom:1px solid var(--border);}
+section:last-of-type{border-bottom:none;}
+
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:20px;}
+.level-btn{padding:16px 8px;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;font-family:inherit;text-align:center;position:relative;overflow:hidden;transition:all 0.18s;}
+.level-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent2);transform:scaleX(0);transition:transform 0.18s;}
+.level-btn.active{border-color:var(--accent2);background:var(--accent2-dim);color:var(--text);}
+.level-btn.active::before{transform:scaleX(1);}
+.level-btn:hover:not(.active){border-color:rgba(180,188,124,0.5);}
+.level-name{font-size:17px;margin-bottom:4px;}
+.level-years{font-size:10px;opacity:0.6;letter-spacing:0.06em;}
+
+.rate-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.rate-row span{font-size:11px;color:var(--text-dim);letter-spacing:0.1em;}
+input[type="number"]{-moz-appearance:textfield;font-family:inherit;}
+input[type="number"]::-webkit-inner-spin-button,input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;}
+.rate-input{width:72px;padding:7px 10px;background:var(--text-faint);border:1px solid var(--border-mid);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;text-align:center;outline:none;transition:border-color 0.18s;}
+.rate-input:focus{border-color:var(--accent2);}
+.reset-btn{font-size:10px;color:var(--text-dim);background:none;border:none;cursor:pointer;font-family:inherit;text-decoration:underline;letter-spacing:0.08em;}
+
+.mode-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.mode-label{font-size:10px;letter-spacing:0.22em;color:var(--text-dim);text-transform:uppercase;margin-right:6px;}
+.mode-btn{padding:8px 20px;font-family:inherit;font-size:11px;letter-spacing:0.1em;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;transition:all 0.18s;}
+.mode-btn.active{border-color:var(--accent3);background:var(--accent3-dim);color:var(--text);font-weight:600;}
+
+.materials{display:flex;flex-wrap:wrap;gap:6px;}
+.mat-btn{padding:8px 15px;font-family:inherit;font-size:11px;letter-spacing:0.06em;border:1px solid var(--border);background:transparent;color:var(--text-dim);cursor:pointer;display:flex;align-items:center;gap:8px;transition:all 0.18s;}
+.mat-btn.active{border-color:var(--accent2);background:var(--accent2-dim);color:var(--text);}
+.mat-check{width:14px;height:14px;border:1px solid var(--border-mid);background:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:8px;flex-shrink:0;transition:all 0.15s;}
+.mat-btn.active .mat-check{border-color:var(--accent2);background:var(--accent2);color:#fff;}
+.mat-pct{font-size:9px;opacity:0.5;}
+.discount-badge{font-size:11px;color:var(--accent1);font-weight:700;letter-spacing:0.08em;margin-left:12px;}
+
+.add-mat-form{display:none;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:10px;padding:12px 14px;background:var(--text-faint);border:1px dashed var(--border-mid);}
+.add-mat-form.open{display:flex;}
+.mat-add-btn{margin-top:8px;font-size:10px;letter-spacing:0.15em;padding:6px 12px;font-family:inherit;background:transparent;border:1px dashed var(--border);color:var(--text-dim);cursor:pointer;transition:all 0.18s;}
+.mat-add-btn:hover{border-color:var(--border-mid);color:var(--text);}
+
+.services-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.add-cat-btn{font-size:10px;letter-spacing:0.15em;padding:7px 14px;font-family:inherit;background:transparent;border:1px dashed var(--border);color:var(--text-dim);cursor:pointer;transition:all 0.18s;}
+.add-cat-btn:hover{border-color:var(--border-mid);color:var(--text);}
+
+.categories{display:flex;flex-direction:column;gap:2px;}
+.cat-block{border:1.5px solid #2a3318;overflow:hidden;background:transparent;}
+.cat-header{display:flex;align-items:center;padding:15px 20px;cursor:pointer;gap:12px;border-bottom:1px solid var(--border);transition:background 0.15s;}
+.cat-header.open{background:var(--text-faint);border-bottom-color:var(--border);}
+.cat-icon{color:var(--accent1);font-size:13px;flex-shrink:0;}
+.cat-name{flex:1;font-size:18px;letter-spacing:0.01em;color:var(--text);}
+.cat-count{font-size:10px;background:var(--accent1);color:#fff;padding:2px 8px;letter-spacing:0.08em;}
+.cat-delete{background:none;border:none;color:var(--border-mid);cursor:pointer;font-size:12px;padding:2px 4px;line-height:1;transition:color 0.15s;}
+.cat-delete:hover{color:var(--text-dim);}
+.cat-arrow{color:var(--text-dim);font-size:9px;}
+.cat-body{display:none;}
+.cat-body.open{display:block;}
+
+.revisions-bar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--accent3-dim);border-bottom:1px solid var(--border);flex-wrap:wrap;}
+.rev-label{font-size:10px;letter-spacing:0.18em;color:var(--text-dim);text-transform:uppercase;white-space:nowrap;}
+.rev-count-wrap{display:flex;align-items:center;gap:6px;}
+.rev-input{width:44px;padding:4px 6px;background:#fff;border:1px solid var(--border-mid);color:var(--text);font-family:inherit;font-size:12px;text-align:center;outline:none;}
+.rev-input:focus{border-color:var(--accent3);}
+.rev-hrs-input{width:44px;padding:4px 6px;background:#fff;border:1px solid var(--border-mid);color:var(--text-dim);font-family:inherit;font-size:11px;text-align:center;outline:none;}
+.rev-hrs-input:focus{border-color:var(--accent3);color:var(--text);}
+.rev-cost{font-size:12px;color:var(--text-dim);margin-left:auto;white-space:nowrap;}
+.rev-cost b{color:var(--text);}
+
+.svc-row{display:flex;align-items:center;padding:12px 20px;gap:10px;border-bottom:1px solid var(--border);background:transparent;transition:background 0.15s;}
+.svc-row:last-child{border-bottom:none;}
+.svc-row:hover{background:rgba(58,66,33,0.04);}
+.svc-row.selected{background:var(--accent1-dim);}
+.svc-check{width:18px;height:18px;min-width:18px;border:1px solid var(--border-mid);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;flex-shrink:0;transition:all 0.15s;}
+.svc-check:hover{border-color:var(--accent1);}
+.svc-check.checked{border-color:var(--accent1);background:var(--accent1);}
+.svc-info{flex:1;min-width:0;}
+.svc-name{font-size:13px;color:var(--text-dim);font-weight:400;}
+.svc-row.selected .svc-name{color:var(--text);font-weight:500;}
+.svc-desc{font-size:10px;color:rgba(58,66,33,0.35);margin-top:2px;}
+.svc-qty-wrap{display:flex;align-items:center;gap:4px;}
+.svc-qty{width:44px;padding:4px 6px;background:#fff;border:1px solid var(--border);color:var(--text-dim);font-family:inherit;font-size:11px;text-align:center;outline:none;}
+.svc-qty:focus{border-color:var(--accent1);color:var(--text);}
+.svc-qty-lbl{font-size:9px;color:rgba(58,66,33,0.3);letter-spacing:0.05em;white-space:nowrap;}
+.svc-hours-wrap{display:flex;align-items:center;gap:6px;}
+.svc-hours{width:48px;padding:5px 6px;background:#fff;border:1px solid var(--border);color:var(--text-dim);font-family:inherit;font-size:11px;text-align:center;outline:none;}
+.svc-hours:focus{border-color:var(--accent1);color:var(--text);}
+.svc-hours-lbl{font-size:10px;color:rgba(58,66,33,0.3);}
+.svc-price{font-size:13px;color:rgba(58,66,33,0.22);min-width:68px;text-align:right;font-weight:400;}
+.svc-row.selected .svc-price{color:var(--text);font-weight:600;}
+.svc-delete{background:none;border:none;color:var(--border-mid);cursor:pointer;font-size:11px;padding:2px 4px;flex-shrink:0;transition:color 0.15s;}
+.svc-delete:hover{color:var(--text-dim);}
+.add-svc-btn{width:100%;padding:11px 20px;background:transparent;border:none;border-top:1px dashed var(--border);color:rgba(58,66,33,0.25);font-family:inherit;font-size:11px;cursor:pointer;text-align:left;letter-spacing:0.08em;transition:color 0.15s;}
+.add-svc-btn:hover{color:var(--text-dim);}
+
+.add-form{padding:14px 20px;background:rgba(248,235,219,0.7);border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;}
+.add-form-cat{background:var(--text-faint);border:1px solid var(--border);padding:16px 20px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;}
+.form-input{padding:8px 12px;background:#fff;border:1px solid var(--border-mid);color:var(--text);font-family:inherit;font-size:11px;outline:none;transition:border-color 0.18s;}
+.form-input:focus{border-color:var(--accent2);}
+.form-input::placeholder{color:rgba(58,66,33,0.28);}
+.icon-input{width:44px;font-size:16px;text-align:center;}
+.name-input{flex:1;min-width:140px;}
+.desc-input{flex:1;min-width:120px;color:var(--text-dim);}
+.hours-mini{width:52px;text-align:center;}
+.btn-primary{padding:8px 18px;background:var(--accent1);color:#fff;border:none;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;letter-spacing:0.1em;transition:background 0.15s;}
+.btn-primary:hover{background:#e0607a;}
+.btn-cancel{padding:8px 12px;background:transparent;color:var(--text-dim);border:1px solid var(--border);font-family:inherit;font-size:11px;cursor:pointer;}
+
+.monthly-services{border:1px solid var(--border);}
+.monthly-services-header{padding:11px 16px;background:var(--accent3-dim);border-bottom:1px solid var(--border);font-size:10px;letter-spacing:0.2em;color:var(--text-dim);text-transform:uppercase;}
+.monthly-svc-item{display:flex;align-items:center;padding:10px 16px;gap:10px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 0.15s;}
+.monthly-svc-item:last-child{border-bottom:none;}
+.monthly-svc-item:hover{background:rgba(58,66,33,0.03);}
+.monthly-svc-item.on{background:var(--accent2-dim);}
+.msvc-check{width:16px;height:16px;min-width:16px;border:1px solid var(--border-mid);background:transparent;display:flex;align-items:center;justify-content:center;font-size:8px;color:#fff;flex-shrink:0;transition:all 0.15s;}
+.monthly-svc-item.on .msvc-check{border-color:var(--accent2);background:var(--accent2);}
+.msvc-name{flex:1;font-size:12px;color:var(--text-dim);}
+.monthly-svc-item.on .msvc-name{color:var(--text);}
+.msvc-qty{width:44px;padding:4px 6px;background:#fff;border:1px solid var(--border);color:var(--text-dim);font-family:inherit;font-size:11px;text-align:center;outline:none;}
+.msvc-qty:focus{border-color:var(--accent2);}
+.msvc-lbl{font-size:9px;color:rgba(58,66,33,0.3);white-space:nowrap;}
+.msvc-hrs-input{width:44px;padding:4px 6px;background:#fff;border:1px solid var(--border);color:var(--text-dim);font-family:inherit;font-size:11px;text-align:center;outline:none;}
+.msvc-hrs-input:focus{border-color:var(--accent2);}
+.msvc-price{font-size:12px;color:rgba(58,66,33,0.28);min-width:60px;text-align:right;font-weight:400;}
+.monthly-svc-item.on .msvc-price{color:var(--text);font-weight:600;}
+
+#summary{position:fixed;bottom:0;left:0;right:0;background:var(--summary-bg);border-top:2px solid var(--accent2);padding:18px 40px;z-index:100;}
+.summary-inner{max-width:900px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;}
+.summary-items{display:flex;flex-wrap:wrap;gap:14px;align-items:center;flex:1;}
+.summary-item-name{font-size:11px;color:rgba(248,235,219,0.75);}
+.summary-item-hrs{font-size:11px;color:rgba(248,235,219,0.38);margin-left:5px;}
+.summary-empty{font-size:11px;color:rgba(248,235,219,0.32);letter-spacing:0.1em;}
+.summary-right{text-align:right;}
+.summary-meta{font-size:10px;color:rgba(248,235,219,0.45);margin-bottom:4px;letter-spacing:0.08em;}
+.summary-discount{color:var(--accent3);margin-left:10px;}
+.summary-total{font-size:clamp(24px,3vw,36px);color:#f8ebdb;letter-spacing:-0.01em;line-height:1;}
+.summary-per-month{font-size:13px;color:rgba(248,235,219,0.5);margin-left:7px;}
+.summary-crossed{font-size:10px;color:rgba(248,235,219,0.3);text-decoration:line-through;margin-top:2px;}
+.summary-rate{font-size:10px;color:rgba(248,235,219,0.42);margin-top:2px;}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeUp 0.5s ease both;}
+.fade-in-2{animation:fadeUp 0.5s 0.1s ease both;}
+.fade-in-3{animation:fadeUp 0.5s 0.2s ease both;}
+.fade-in-4{animation:fadeUp 0.5s 0.3s ease both;}
+@media(max-width:600px){header,#summary{padding-left:16px;padding-right:16px;}.inner{padding:0 16px;}.levels{grid-template-columns:repeat(2,1fr);}.svc-row{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="fade-in">
+    <div class="site-subtitle">Калькулятор вартості</div>
+    <h1 class="site-title display">Design<span class="accent">Rate</span></h1>
+  </div>
+  <div class="currency-wrap fade-in">
+    <button class="active" data-cur="USD" onclick="setCurrency('USD')">USD</button>
+    <button data-cur="UAH" onclick="setCurrency('UAH')">UAH</button>
+    <button data-cur="EUR" onclick="setCurrency('EUR')">EUR</button>
+  </div>
+</header>
+<div class="inner">
+  <section class="fade-in-2">
+    <span class="label">Рівень досвіду</span>
+    <div class="levels" id="levels"></div>
+    <div class="rate-row">
+      <span>Ставка / год</span>
+      <span style="font-size:13px;color:var(--cotton-dim);" id="rateCurrSign">$</span>
+      <input class="rate-input" type="number" id="rateInput" onchange="setCustomRate(this.value)" oninput="setCustomRate(this.value)">
+      <span id="rateExtra" style="font-size:11px;color:var(--cotton-dim);"></span>
+      <button class="reset-btn" id="resetRateBtn" onclick="resetRate()" style="display:none;">скинути</button>
+    </div>
+  </section>
+  <section class="fade-in-3">
+    <div class="mode-row">
+      <span class="mode-label">Розрахунок</span>
+      <button class="mode-btn active" data-mode="project" onclick="setMode('project')">За проєктом</button>
+      <button class="mode-btn" data-mode="monthly" onclick="setMode('monthly')">Помісячно</button>
+    </div>
+    <div id="monthlyPanel" style="display:none;margin-top:20px;">
+      <div style="font-size:10px;letter-spacing:0.2em;color:var(--cotton-dim);text-transform:uppercase;margin-bottom:12px;">Послуги що входять у місяць</div>
+      <div class="monthly-services"><div class="monthly-services-header">Оберіть та налаштуйте кількість</div><div id="monthlyServicesList"></div></div>
+    </div>
+  </section>
+  <section class="fade-in-3">
+    <span class="label" id="matLabel">Матеріали від клієнта</span>
+    <div class="materials" id="materials"></div>
+    <button class="mat-add-btn" onclick="toggleAddMatForm()">+ додати свій варіант</button>
+    <div class="add-mat-form" id="addMatForm">
+      <input class="form-input name-input" id="newMatLabel" type="text" placeholder="Назва (напр. Шрифти надані)">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input class="form-input" id="newMatDisc" type="number" value="5" min="1" max="50" style="width:52px;text-align:center;">
+        <span style="font-size:10px;color:var(--cotton-dim);">% знижка</span>
+      </div>
+      <button class="btn-primary" onclick="addCustomMaterial()">Додати</button>
+      <button class="btn-cancel" onclick="toggleAddMatForm()">✕</button>
+    </div>
+  </section>
+  <section style="padding-bottom:0;">
+    <div class="services-header fade-in-4">
+      <span class="label" style="margin:0;">Послуги</span>
+      <button class="add-cat-btn" onclick="showAddCat()">+ нова сфера</button>
+    </div>
+    <div id="addCatForm" style="display:none;" class="add-form-cat">
+      <input class="form-input icon-input" id="newCatIcon" type="text" value="◆" maxlength="2">
+      <input class="form-input name-input" id="newCatName" type="text" placeholder="Назва сфери...">
+      <div style="display:flex;align-items:center;gap:6px;">
+        <input class="form-input" id="newCatRevHours" type="number" value="1" min="0" step="0.5" style="width:52px;text-align:center;">
+        <span style="font-size:10px;color:var(--cotton-dim);">год/кіл правок</span>
+      </div>
+      <button class="btn-primary" onclick="addCategory()">Додати</button>
+      <button class="btn-cancel" onclick="hideAddCat()">✕</button>
+    </div>
+    <div class="categories" id="categories"></div>
+  </section>
+</div>
+</div>
+<div id="summary">
+  <div class="summary-inner">
+    <div class="summary-items" id="summaryItems"><span class="summary-empty">Оберіть послуги вище</span></div>
+    <div class="summary-right" id="summaryRight"></div>
+  </div>
+</div>
+<script>
+const UAH=41.5,EUR=0.92,BASE=15;
+const LEVELS=[{id:'junior',label:'Junior',years:'0–2 роки',mult:1},{id:'middle',label:'Middle',years:'2–4 роки',mult:1.6},{id:'senior',label:'Senior',years:'4–7 років',mult:2.4},{id:'expert',label:'Expert',years:'7+ років',mult:3.5}];
+let services=[
+  {id:'branding',name:'Брендинг',icon:'◈',revHrs:1.5,items:[
+    {id:'logo',name:'Логотип',hours:12,desc:'Розробка знаку та логотипу'},
+    {id:'identity',name:'Айдентика (повна)',hours:40,desc:'Логотип + стиль + гайдлайн'},
+    {id:'brandbook',name:'Брендбук',hours:60,desc:'Повний брендбук з носіями'}
+  ]},
+  {id:'editorial',name:'Верстка & Editorial',icon:'▤',revHrs:2,items:[
+    {id:'magazine',name:'Журнал',hours:30,desc:'До 48 стор.',unit:'випусків',hpu:30},
+    {id:'catalog',name:'Каталог',hours:20,desc:'До 32 стор.',unit:'каталогів',hpu:20},
+    {id:'annual',name:'Річний звіт',hours:50,desc:'Повний річний звіт'},
+    {id:'booklet',name:'Буклет / брошура',hours:14,desc:'До 16 стор.',unit:'штук',hpu:14}
+  ]},
+  {id:'covers',name:'Книжкові обкладинки',icon:'◻',revHrs:1,items:[
+    {id:'cover1',name:'Обкладинка',hours:8,desc:'Обкладинка книги / альбому',unit:'шт',hpu:8},
+    {id:'coverseries',name:'Серія обкладинок',hours:20,desc:'3–5 обкладинок у стилі'}
+  ]},
+  {id:'print',name:'Поліграфія',icon:'▣',revHrs:1,items:[
+    {id:'flyer',name:'Флаєр / листівка',hours:3,desc:'Формат А5/А6',unit:'макетів',hpu:3},
+    {id:'banner',name:'Банер / постер',hours:5,desc:'Roll-up або A1–A0',unit:'макетів',hpu:5},
+    {id:'brochure',name:'Брошура',hours:14,desc:'До 16 стор.',unit:'штук',hpu:14},
+    {id:'packaging',name:'Упаковка (продукт)',hours:18,desc:'Дизайн упаковки з макетом',unit:'позицій',hpu:18}
+  ]},
+  {id:'social',name:'Соцмережі',icon:'◑',revHrs:0.5,items:[
+    {id:'posts',name:'Пости',hours:0.8,desc:'Ціна за 1 допис',unit:'постів',hpu:0.8},
+    {id:'stories',name:'Сторіс',hours:0.6,desc:'Ціна за 1 сторіс',unit:'сторіс',hpu:0.6},
+    {id:'pagepack',name:'Упаковка сторінки',hours:12,desc:'Аватар, хайлайти, шаблони'},
+    {id:'smm',name:'SMM пакет',hours:30,desc:'20 постів + 20 сторіс/міс'}
+  ]}
+];
+let matOptions=[
+  {id:'brief',label:'Бриф заповнений',disc:0.05},
+  {id:'texts',label:'Тексти готові',disc:0.08},
+  {id:'photos',label:'Фото / ілюстрації',disc:0.10},
+  {id:'brand',label:'Брендгайд є',disc:0.10},
+  {id:'refs',label:'Референси надані',disc:0.03},
+  {id:'logo',label:'Логотип у векторі',disc:0.05}
+];
+let st={level:'middle',currency:'USD',mode:'project',customRate:null,selected:{},materials:{},hrsOvr:{},qtyOvr:{},revRounds:{},revHrsOvr:{},mSel:{},mQty:{},mHrs:{},expanded:{branding:true,social:true},matFormOpen:false};
+
+function getRate(){if(st.customRate!==null)return st.customRate;return Math.round(BASE*LEVELS.find(l=>l.id===st.level).mult);}
+function getDisc(){return Math.min(matOptions.reduce((s,m)=>s+(st.materials[m.id]?m.disc:0),0),0.35);}
+function fmt(v){v=Math.round(v);if(st.currency==='USD')return'$'+v.toLocaleString('en-US');if(st.currency==='EUR')return'€'+Math.round(v*EUR).toLocaleString('de-DE');return'₴'+Math.round(v*UAH).toLocaleString('uk-UA');}
+function key(c,s){return c+'__'+s;}
+function getHrs(cId,sId){const k=key(cId,sId);if(st.hrsOvr[k]!==undefined)return st.hrsOvr[k];const s=services.find(c=>c.id===cId)?.items.find(i=>i.id===sId);return s?.hours??0;}
+function getQty(cId,sId){return st.qtyOvr[key(cId,sId)]??1;}
+function calcCost(cId,sId,rate,disc){const cat=services.find(c=>c.id===cId);const svc=cat?.items.find(i=>i.id===sId);const hrs=getHrs(cId,sId);const qty=getQty(cId,sId);return Math.round((svc?.unit?hrs*qty:hrs)*rate*(1-disc));}
+function getRevRounds(cId){return st.revRounds[cId]??2;}
+function getRevHrs(cId){if(st.revHrsOvr[cId]!==undefined)return st.revHrsOvr[cId];return services.find(c=>c.id===cId)?.revHrs??1;}
+
+function renderLevels(){document.getElementById('levels').innerHTML=LEVELS.map(l=>`<button class="level-btn display ${st.level===l.id?'active':''}" onclick="setLevel('${l.id}')"><div class="level-name">${l.label}</div><div class="level-years">${l.years}</div></button>`).join('');}
+
+function renderRateRow(){
+  const rate=getRate();
+  const signs={USD:'$',EUR:'€',UAH:'₴'};
+  document.getElementById('rateCurrSign').textContent=signs[st.currency]||'$';
+  const disp=st.currency==='USD'?rate:st.currency==='EUR'?Math.round(rate*EUR):Math.round(rate*UAH);
+  document.getElementById('rateInput').value=disp;
+  document.getElementById('rateExtra').textContent=st.currency!=='UAH'?`= ₴${Math.round(rate*UAH).toLocaleString('uk-UA')}`:`= $${rate}`;
+  document.getElementById('resetRateBtn').style.display=st.customRate!==null?'inline':'none';
+}
+
+function renderMaterials(){
+  const disc=getDisc();
+  document.getElementById('matLabel').innerHTML=`Матеріали від клієнта${disc>0?`<span class="discount-badge">−${Math.round(disc*100)}%</span>`:''}`;
+  document.getElementById('materials').innerHTML=matOptions.map(m=>`<button class="mat-btn ${st.materials[m.id]?'active':''}" onclick="toggleMat('${m.id}')"><span class="mat-check">${st.materials[m.id]?'✓':''}</span>${m.label}<span class="mat-pct">−${Math.round(m.disc*100)}%</span></button>`).join('');
+}
+
+function renderMonthlyServices(){
+  const rate=getRate(),disc=getDisc();
+  document.getElementById('monthlyServicesList').innerHTML=services.flatMap(cat=>cat.items.map(svc=>{
+    const k=key(cat.id,svc.id);const on=!!st.mSel[k];
+    const qty=st.mQty[k]??1;
+    const hrs=st.mHrs[k]!==undefined?st.mHrs[k]:(svc.unit?svc.hours*qty:svc.hours);
+    const cost=Math.round(Number(hrs)*rate*(1-disc));
+    return`<div class="monthly-svc-item ${on?'on':''}" onclick="toggleMSvc('${cat.id}','${svc.id}')"><div class="msvc-check">${on?'✓':''}</div><div class="msvc-name">${cat.name} — ${svc.name}</div>${svc.unit?`<div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()"><input class="msvc-qty" type="number" value="${qty}" min="1" oninput="setMQty('${cat.id}','${svc.id}',this.value)"><span class="msvc-lbl">${svc.unit}</span></div>`:''}
+    <div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()"><input class="msvc-hrs-input" type="number" value="${Number(hrs).toFixed(1)}" min="0" step="0.5" oninput="setMHrs('${cat.id}','${svc.id}',this.value)"><span class="msvc-lbl">год</span></div>
+    <div class="msvc-price">${on?fmt(cost):'—'}</div></div>`;
+  })).join('');
+}
+
+function renderCategories(){
+  const disc=getDisc(),rate=getRate();
+  document.getElementById('categories').innerHTML=services.map(cat=>{
+    const open=!!st.expanded[cat.id];
+    const selCount=cat.items.filter(i=>st.selected[key(cat.id,i.id)]).length;
+    const rr=getRevRounds(cat.id),rh=getRevHrs(cat.id);
+    const revCost=Math.round(rr*rh*rate);
+    return`<div class="cat-block" id="cat-${cat.id}">
+      <div class="cat-header ${open?'open':''}" onclick="toggleCat('${cat.id}')">
+        <span class="cat-icon">${cat.icon}</span>
+        <span class="cat-name display">${cat.name}</span>
+        ${selCount>0?`<span class="cat-count">${selCount}</span>`:''}
+        <button class="cat-delete" onclick="event.stopPropagation();removeCat('${cat.id}')">✕</button>
+        <span class="cat-arrow">${open?'▲':'▼'}</span>
+      </div>
+      <div class="cat-body ${open?'open':''}">
+        <div class="revisions-bar">
+          <span class="rev-label">Кіл правок</span>
+          <div class="rev-count-wrap" onclick="event.stopPropagation()">
+            <input class="rev-input" type="number" min="0" value="${rr}" oninput="setRevR('${cat.id}',this.value)">
+            <span style="font-size:10px;color:var(--cotton-dim);">кіл</span>
+            <span style="font-size:10px;color:rgba(237,235,221,0.2);margin:0 4px;">×</span>
+            <input class="rev-hrs-input" type="number" min="0" step="0.5" value="${rh}" oninput="setRevH('${cat.id}',this.value)">
+            <span style="font-size:10px;color:var(--cotton-dim);">год</span>
+          </div>
+          <div class="rev-cost">Правки: <b>${fmt(revCost)}</b></div>
+        </div>
+        ${cat.items.map(svc=>{
+          const k=key(cat.id,svc.id);const sel=!!st.selected[k];
+          const hrs=getHrs(cat.id,svc.id),qty=getQty(cat.id,svc.id);
+          const cost=calcCost(cat.id,svc.id,rate,disc);
+          return`<div class="svc-row ${sel?'selected':''}" id="row-${k}">
+            <button class="svc-check ${sel?'checked':''}" onclick="toggleSvc('${cat.id}','${svc.id}')">${sel?'✓':''}</button>
+            <div class="svc-info"><div class="svc-name">${svc.name}</div>${svc.desc?`<div class="svc-desc">${svc.desc}</div>`:''}</div>
+            ${svc.unit?`<div class="svc-qty-wrap" onclick="event.stopPropagation()"><input class="svc-qty" type="number" min="1" value="${qty}" oninput="setQty('${cat.id}','${svc.id}',this.value)"><span class="svc-qty-lbl">${svc.unit}</span></div>`:''}
+            <div class="svc-hours-wrap" onclick="event.stopPropagation()"><input class="svc-hours" type="number" min="0" step="0.5" value="${hrs}" oninput="setHrs('${cat.id}','${svc.id}',this.value)"><span class="svc-hours-lbl">${svc.unit?'г/од':'год'}</span></div>
+            <div class="svc-price" id="price-${k}">${fmt(cost)}</div>
+            <button class="svc-delete" onclick="removeSvc('${cat.id}','${svc.id}')">✕</button>
+          </div>`;
+        }).join('')}
+        <div id="addSvcForm-${cat.id}" style="display:none;" class="add-form">
+          <input class="form-input name-input" id="newSvcName-${cat.id}" type="text" placeholder="Назва послуги">
+          <input class="form-input desc-input" id="newSvcDesc-${cat.id}" type="text" placeholder="Опис (необов.)">
+          <div style="display:flex;align-items:center;gap:6px;"><input class="form-input hours-mini" id="newSvcHours-${cat.id}" type="number" value="10"><span style="font-size:10px;color:var(--cotton-dim);">год</span></div>
+          <button class="btn-primary" onclick="addSvc('${cat.id}')">Додати</button>
+          <button class="btn-cancel" onclick="hideAddSvc('${cat.id}')">✕</button>
+        </div>
+        <button class="add-svc-btn" onclick="showAddSvc('${cat.id}')">+ додати послугу</button>
+      </div></div>`;
+  }).join('');
+}
+
+function updateSummary(){
+  const disc=getDisc(),rate=getRate(),cur=st.currency;
+  const iEl=document.getElementById('summaryItems'),rEl=document.getElementById('summaryRight');
+  if(st.mode==='project'){
+    const sel=services.flatMap(cat=>cat.items.filter(i=>st.selected[key(cat.id,i.id)]).map(i=>{
+      const qty=getQty(cat.id,i.id);const hrs=getHrs(cat.id,i.id);
+      return{name:i.name,hours:i.unit?hrs*qty:hrs,qty:i.unit?qty:null,unit:i.unit};
+    }));
+    const totH=sel.reduce((s,i)=>s+i.hours,0);
+    const raw=totH*rate,final=Math.round(raw*(1-disc));
+    if(!sel.length){iEl.innerHTML='<span class="summary-empty">Оберіть послуги вище</span>';rEl.innerHTML='';return;}
+    iEl.innerHTML=sel.map(i=>`<div><span class="summary-item-name">${i.name}${i.unit?' ×'+i.qty:''}</span><span class="summary-item-hrs">${i.hours.toFixed(1)}г</span></div>`).join('');
+    rEl.innerHTML=`<div class="summary-meta">${totH.toFixed(1)}г × ${fmt(rate)} ${cur}${disc>0?`<span class="summary-discount">−${Math.round(disc*100)}%</span>`:''}</div><div class="summary-total display">${fmt(final)}</div>${disc>0?`<div class="summary-crossed">${fmt(raw)}</div>`:''}`;
+  } else {
+    const sel=services.flatMap(cat=>cat.items.filter(i=>st.mSel[key(cat.id,i.id)]).map(i=>{
+      const k=key(cat.id,i.id);const qty=st.mQty[k]??1;
+      const hrs=st.mHrs[k]!==undefined?st.mHrs[k]:(i.unit?i.hours*qty:i.hours);
+      return{name:i.name,hrs:Number(hrs)};
+    }));
+    const totH=sel.reduce((s,i)=>s+i.hrs,0);
+    const raw=totH*rate,final=Math.round(raw*(1-disc));
+    if(!sel.length){iEl.innerHTML='<span class="summary-empty">Оберіть послуги на місяць ↑</span>';rEl.innerHTML='';return;}
+    iEl.innerHTML=`<div><div style="font-size:10px;color:rgba(237,235,221,0.45);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:4px;">Пакет на місяць</div><div style="display:flex;flex-wrap:wrap;gap:10px;">${sel.map(i=>`<span style="font-size:11px;color:rgba(237,235,221,0.7);">${i.name}<span style="color:rgba(237,235,221,0.35);margin-left:4px;">${i.hrs.toFixed(1)}г</span></span>`).join('')}</div></div>`;
+    rEl.innerHTML=`<div class="summary-meta">${totH.toFixed(1)}г/міс${disc>0?`<span class="summary-discount">−${Math.round(disc*100)}%</span>`:''}</div><div class="summary-total display">${fmt(final)}<span class="summary-per-month">/міс</span></div>${disc>0?`<div class="summary-crossed">${fmt(raw)}/міс</div>`:''}<div class="summary-rate">${fmt(rate)}/год · ${totH.toFixed(1)} год</div>`;
+  }
+}
+
+function render(){renderLevels();renderRateRow();renderMaterials();renderCategories();renderMonthlyServices();updateSummary();}
+
+function setLevel(id){st.level=id;st.customRate=null;render();}
+function setCurrency(cur){
+  st.currency=cur;
+  document.querySelectorAll('.currency-wrap button').forEach(b=>b.classList.toggle('active',b.dataset.cur===cur));
+  renderRateRow();renderCategories();renderMonthlyServices();updateSummary();
+}
+function setCustomRate(v){
+  const n=Number(v);
+  if(st.currency==='USD')st.customRate=n;
+  else if(st.currency==='EUR')st.customRate=Math.round(n/EUR);
+  else st.customRate=Math.round(n/UAH);
+  document.getElementById('rateExtra').textContent=st.currency!=='UAH'?`= ₴${Math.round(st.customRate*UAH).toLocaleString('uk-UA')}`:`= $${st.customRate}`;
+  document.getElementById('resetRateBtn').style.display='inline';
+  renderCategories();renderMonthlyServices();updateSummary();
+}
+function resetRate(){st.customRate=null;render();}
+function setMode(mode){
+  st.mode=mode;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.toggle('active',b.dataset.mode===mode));
+  document.getElementById('monthlyPanel').style.display=mode==='monthly'?'block':'none';
+  updateSummary();
+}
+function toggleMat(id){st.materials[id]=!st.materials[id];renderMaterials();renderCategories();renderMonthlyServices();updateSummary();}
+function toggleAddMatForm(){st.matFormOpen=!st.matFormOpen;document.getElementById('addMatForm').classList.toggle('open',st.matFormOpen);}
+function addCustomMaterial(){
+  const label=document.getElementById('newMatLabel').value.trim();if(!label)return;
+  const disc=Math.min(50,Math.max(1,Number(document.getElementById('newMatDisc').value)))/100;
+  matOptions.push({id:'c_'+Date.now(),label,disc});
+  document.getElementById('newMatLabel').value='';document.getElementById('newMatDisc').value='5';
+  toggleAddMatForm();renderMaterials();updateSummary();
+}
+function toggleCat(id){st.expanded[id]=!st.expanded[id];renderCategories();}
+function toggleSvc(cId,sId){const k=key(cId,sId);st.selected[k]=!st.selected[k];renderCategories();updateSummary();}
+function toggleMSvc(cId,sId){const k=key(cId,sId);st.mSel[k]=!st.mSel[k];renderMonthlyServices();updateSummary();}
+function setMQty(cId,sId,v){const k=key(cId,sId);st.mQty[k]=Math.max(1,Number(v));renderMonthlyServices();updateSummary();}
+function setMHrs(cId,sId,v){st.mHrs[key(cId,sId)]=Number(v);updateSummary();}
+function setHrs(cId,sId,v){
+  st.hrsOvr[key(cId,sId)]=Number(v);updateSummary();
+  const k=key(cId,sId),rate=getRate(),disc=getDisc();
+  const el=document.getElementById('price-'+k);if(el)el.textContent=fmt(calcCost(cId,sId,rate,disc));
+}
+function setQty(cId,sId,v){
+  st.qtyOvr[key(cId,sId)]=Math.max(1,Number(v));
+  const k=key(cId,sId),rate=getRate(),disc=getDisc();
+  const el=document.getElementById('price-'+k);if(el)el.textContent=fmt(calcCost(cId,sId,rate,disc));
+  updateSummary();
+}
+function setRevR(cId,v){st.revRounds[cId]=Math.max(0,Number(v));renderCategories();updateSummary();}
+function setRevH(cId,v){st.revHrsOvr[cId]=Math.max(0,Number(v));renderCategories();updateSummary();}
+function removeCat(id){
+  services=services.filter(c=>c.id!==id);
+  [st.selected,st.mSel,st.hrsOvr,st.qtyOvr,st.mQty,st.mHrs].forEach(obj=>Object.keys(obj).forEach(k=>{if(k.startsWith(id+'__'))delete obj[k];}));
+  renderCategories();renderMonthlyServices();updateSummary();
+}
+function removeSvc(cId,sId){
+  const cat=services.find(c=>c.id===cId);if(cat)cat.items=cat.items.filter(i=>i.id!==sId);
+  const k=key(cId,sId);
+  [st.selected,st.hrsOvr,st.qtyOvr,st.mSel,st.mQty,st.mHrs].forEach(o=>delete o[k]);
+  renderCategories();renderMonthlyServices();updateSummary();
+}
+function showAddCat(){document.getElementById('addCatForm').style.display='flex';}
+function hideAddCat(){document.getElementById('addCatForm').style.display='none';}
+function addCategory(){
+  const name=document.getElementById('newCatName').value.trim();if(!name)return;
+  const icon=document.getElementById('newCatIcon').value||'◆';
+  const revHrs=Number(document.getElementById('newCatRevHours').value)||1;
+  services.push({id:'cat_'+Date.now(),name,icon,revHrs,items:[]});
+  document.getElementById('newCatName').value='';document.getElementById('newCatIcon').value='◆';document.getElementById('newCatRevHours').value='1';
+  hideAddCat();renderCategories();renderMonthlyServices();
+}
+function showAddSvc(cId){document.querySelectorAll('[id^="addSvcForm-"]').forEach(e=>e.style.display='none');document.getElementById('addSvcForm-'+cId).style.display='flex';}
+function hideAddSvc(cId){document.getElementById('addSvcForm-'+cId).style.display='none';}
+function addSvc(cId){
+  const name=document.getElementById('newSvcName-'+cId).value.trim();if(!name)return;
+  const desc=document.getElementById('newSvcDesc-'+cId).value.trim();
+  const hours=Number(document.getElementById('newSvcHours-'+cId).value)||10;
+  services.find(c=>c.id===cId)?.items.push({id:'svc_'+Date.now(),name,desc,hours});
+  hideAddSvc(cId);renderCategories();renderMonthlyServices();
+}
+render();
+</script>
+</body>
+</html>
